@@ -47,7 +47,7 @@ The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 ## What works
 
 - [x] RTX 4080 Laptop acceleration (Metal) via NullMoth
-- [x] Native 2560×1600 at 60 / 240 / 300 Hz
+- [x] Native 2560×1600 at 60 / 240 / 300 Hz, HiDPI 2048×1280 at 240 Hz (Discrete only mode, `nvfbhidpi=1`)
 - [x] **Backlight control** (NBCI `_DSM` with an ACPI patch, see below)
 - [x] Built-in speakers (AppleALC layout 13 + speaker amp init script)
 - [x] Battery status and charging, including USB-C PD charging

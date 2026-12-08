@@ -5,7 +5,7 @@ Since December 2026 this EFI also boots in the BIOS **Hybrid** GPU mode ("NVIDIA
 | | Discrete only | Hybrid |
 |---|---|---|
 | Internal panel driven by | RTX 4080 (NullMoth) | Intel UHD (WhateverXe) |
-| Resolution | 2560×1600, HiDPI | 2560×1600, HiDPI 2048×1280 |
+| Resolution | 2560×1600, HiDPI 2048×1280 @ 240 Hz | 2560×1600, HiDPI 2048×1280 @ 60 Hz |
 | Refresh rate | 60 / 240 / 300 Hz | **60 Hz only** (120 Hz freezes the display) |
 | Brightness | NBCI `_DSM` (`nvrmacpibl=1`) | PWM through `SSDT-PNLF` |
 | RTX 4080 | in use | **powered off** by `SSDT-HYBRID-DGPU-OFF` |
