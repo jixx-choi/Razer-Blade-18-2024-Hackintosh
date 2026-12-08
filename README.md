@@ -4,7 +4,12 @@
   <img src="https://dl.razerzone.com/src2/14072/14072-1-en-v1.png" alt="Razer Blade 18 (2024)" width="200">
 </p>
 
-OpenCore EFI for the **Razer Blade 18 (2024, RZ09-0509)** running **macOS Tahoe 26** with the RTX 4080 Laptop GPU accelerated by the [NullMoth](https://github.com/nullmoth/nvidia-macos-driver) NVIDIA driver.
+OpenCore EFI for the **Razer Blade 18 (2024, RZ09-0509)** running **macOS Tahoe 26**.
+
+One EFI covers both BIOS GPU modes:
+
+- **Discrete only**: RTX 4080 Laptop accelerated by the [NullMoth](https://github.com/nullmoth/nvidia-macos-driver) NVIDIA driver.
+- **Hybrid**: Intel iGPU drives the panel through [WhateverXe](https://github.com/b00t0x/WhateverXe) (patched), and the RTX 4080 is powered off for battery life. See [`docs/igpu-hybrid.md`](docs/igpu-hybrid.md).
 
 > ⚠️ This EFI is tuned for one specific machine. Use it as a reference, generate your **own** SMBIOS serials, and back up your working EFI before trying it.
 
@@ -15,10 +20,10 @@ OpenCore EFI for the **Razer Blade 18 (2024, RZ09-0509)** running **macOS Tahoe 
 | Laptop | Razer Blade 18 (2024), RZ09-0509 |  |
 | CPU | Intel Core i9-14900HX (Raptor Lake-HX, 8P + 16E) | ✅ Working |
 | dGPU | NVIDIA GeForce RTX 4080 Laptop (10de:27e0) | ✅ Accelerated (NullMoth) |
-| iGPU | Intel UHD Graphics (8086:A788) | ❌ Not supported by macOS |
-| Display | BOE NE180QDM-NM1, 18" 2560×1600 Mini-LED | ✅ Working (see notes) |
+| iGPU | Intel UHD Graphics (8086:A788) | ✅ Hybrid mode, WhateverXe 0.8.6 + patch ([details](docs/igpu-hybrid.md)) |
+| Display | BOE NE180QDM-NM2 (replacement for NM1), 18" 2560×1600 Mini-LED | ✅ Working (see notes) |
 | Audio | Realtek HDA codec, AppleALC `alcid=13` | ✅ Speakers working (see notes) |
-| Wi-Fi | Intel Wi-Fi 7 BE200 (320MHz, 802.11a/b/g/n/ac/ax/be) | ❌ Not working (card swap planned) |
+| Wi-Fi | Intel Wi-Fi 7 BE200 (320MHz, 802.11a/b/g/n/ac/ax/be) | 🧪 Experimental (AirportItlwm Tahoe BE200 alpha + OCLP Ventura IOSkywalkFamily / IO80211FamilyLegacy) |
 | Bluetooth | Intel BE200 Bluetooth<br> (IntelBluetoothFirmware + IntelBTPatcher + BlueToolFixup) | ✅ Working |
 | Ethernet | Realtek RTL8125 2.5GbE (RTL812xLucy) | ✅ Working |
 | Memory | DDR5-5600 SO-DIMM 16GB*2<br> Samsung M425R2GA3BB0-CWMOD |  |
@@ -35,6 +40,7 @@ OpenCore EFI for the **Razer Blade 18 (2024, RZ09-0509)** running **macOS Tahoe 
 | SMBIOS | MacBookPro16,2 |
 | Bootloader | OpenCore — see [`docs/kexts.md`](docs/kexts.md) |
 | NVIDIA driver | NullMoth 2.5.x |
+| iGPU driver | WhateverXe 0.8.6 + [Blade 18 patch](Extras/whateverxe) |
 
 The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 
@@ -47,15 +53,18 @@ The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 - [x] Battery status and charging, including USB-C PD charging
 - [x] CPU name in *About This Mac* (RestrictEvents)
 - [x] Display name and native color profile (display override)
+- [x] **Intel iGPU in Hybrid mode**: internal panel, 2560×1600 / HiDPI 2048×1280 @ 60 Hz, Metal, PWM brightness, H.264 hardware decode
+- [x] **RTX 4080 powered off in Hybrid mode** (~15 W saved, ~52 W → ~35 W while playing video)
+- [x] Windows boots through OpenCore (no `ACPI_BIOS_ERROR` with the Windows-safe `SSDT-PNLF`)
 
 ## What doesn't work / known issues
 
-- [ ] **Intel iGPU**: Raptor Lake-HX UHD is not supported by macOS.
+- [ ] **120 Hz in Hybrid mode** freezes the display. Use 60 Hz.
+- [ ] Ports wired to the RTX 4080 (e.g. HDMI) don't work in Hybrid mode, because the GPU is powered off.
 - [ ] **Sleep**: wake reboots the machine, so sleep is disabled (`pmset`).
 - [ ] **Wi-Fi**: stock Intel card. Needs a replacement.
-- [ ] **HiDPI scaled modes** (e.g. 2048×1280 Retina): they validate in the driver but don't appear in the mode list (reported to NullMoth).
-- [ ] **Custom refresh rates** (e.g. 120 Hz): only EDID modes are accepted.
-- [ ] **HDR**: works on Windows and the panel reports HDR support in its EDID, but the NullMoth driver currently exposes SDR only, so HDR is not available on macOS.
+- [ ] **Discrete only mode (NullMoth)**: custom refresh rates such as 120 Hz are not accepted, only EDID modes.
+- [ ] **HDR**: works on Windows. Not available on macOS with NullMoth; untested with WhateverXe.
 - [ ] Brightness resets to 100% on every boot
 
 ## Key configuration
@@ -74,10 +83,11 @@ Then add `nvrmacpibl=1` to boot-args.
 ### Boot-args
 
 ```
-nvrmacpibl=1 alcid=13 alcverbs=1 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
-amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0
-revpatch=sbvmm,cpuname revcpu=1 ctrsmt=full -ibtcompatbeta -vi2c-force-polling
-debug=0x100 keepsyms=1
+nvrmacpibl=1 debug=0x100 nvfbderived=1 keepsyms=1 ctrsmt=full -ibtcompatbeta
+revpatch=sbvmm,cpuname revcpu=1 nvfb=1 nvaccel=1 nvfbheads=4 -nvkmsnosmooth
+amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverbs=1
+-vi2c-force-polling nvfbhidpi=1 -nvrmtgp=1 nvfb10bit=1 nvfbvrr=1 nvfbhdr=1
+-amfipassbeta -allow3d -disablegfxfirmware -igfxdvmt -wex-edp-fix-training
 ```
 
 | Arg | Purpose |
@@ -91,6 +101,13 @@ debug=0x100 keepsyms=1
 | `-ibtcompatbeta` | IntelBluetoothFirmware on newer macOS |
 | `-vi2c-force-polling` | VoodooI2C trackpad in polling mode |
 | `debug=0x100 keepsyms=1` | Keep panic logs readable (optional) |
+| `nvfbderived=1 nvfbhidpi=1 -nvrmtgp=1 nvfb10bit=1 nvfbvrr=1 nvfbhdr=1` | NullMoth display options (Discrete only mode) |
+| `-amfipassbeta -allow3d -disablegfxfirmware -igfxdvmt` | WhateverXe / AMFIPass (Hybrid mode) |
+| `-wex-edp-fix-training` | Blade 18 patch: eDP power cycle and power-well repair. **Required** in Hybrid mode, the panel stays black without it |
+
+### Hybrid mode (Intel iGPU)
+
+Everything needed for Hybrid mode (kext order, WhateverXe patch, DeviceProperties, `SSDT-PNLF`, `SSDT-HYBRID-DGPU-OFF`, battery numbers) is in [`docs/igpu-hybrid.md`](docs/igpu-hybrid.md). ACPI sources are in [`Extras/acpi-src`](Extras/acpi-src).
 
 ### Speakers
 
@@ -122,13 +139,17 @@ Razer's BIOS exposes very few options. These are the ones that matter:
 | BIOS version | 1.04 / EC 1.2 |
 | Secure Boot | Disabled |
 | Undervolting Protection | Disabled |
-| GPU Mode (MUX) | **Discrete / dGPU only**, set in Razer Synapse on Windows. Required: the internal display must be wired to the RTX 4080. |
+| GPU Mode (MUX) | **Discrete only** (RTX 4080, NullMoth) or **NVIDIA / Hybrid** (Intel iGPU, WhateverXe). Both work with the same EFI. |
 | CFG Lock | Not exposed in BIOS, handled with `AppleXcpmCfgLock` in config.plist |
 
 ## Credits
 
 - [Acidanthera](https://github.com/acidanthera): OpenCore, Lilu, AppleALC, VirtualSMC, RestrictEvents, BrightnessKeys, NVMeFix, BlueToolFixup ([BrcmPatchRAM](https://github.com/acidanthera/BrcmPatchRAM))
 - [NullMoth](https://github.com/nullmoth/nvidia-macos-driver): NVIDIA driver for macOS
+- [b00t0x/WhateverXe](https://github.com/b00t0x/WhateverXe): Intel Xe / Raptor Lake iGPU support, AMFIAnchor
+- Mochen-wu: ASUS G614JVR WhateverXe work (eDP repair approach and original SSDT-PNLF)
+- [OpenIntelWireless/itlwm](https://github.com/OpenIntelWireless/itlwm): AirportItlwm
+- [acidanthera/CPUFriend](https://github.com/acidanthera/CPUFriend): CPUFriend
 - [OpenIntelWireless/IntelBluetoothFirmware](https://github.com/OpenIntelWireless/IntelBluetoothFirmware): IntelBluetoothFirmware, IntelBTPatcher
 - [Mieze/RTL812xLucy](https://github.com/Mieze/RTL812xLucy): Realtek RTL8125 Ethernet
 - [VoodooI2C](https://github.com/VoodooI2C/VoodooI2C): I2C trackpad
