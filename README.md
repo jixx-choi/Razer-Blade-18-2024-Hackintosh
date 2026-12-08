@@ -23,7 +23,7 @@ One EFI covers both BIOS GPU modes:
 | iGPU | Intel UHD Graphics (8086:A788) | ✅ Hybrid mode, WhateverXe 0.8.6 + patch ([details](docs/igpu-hybrid.md)) |
 | Display | BOE NE180QDM-NM2 (replacement for NM1), 18" 2560×1600 Mini-LED | ✅ Working (see notes) |
 | Audio | Realtek HDA codec, AppleALC `alcid=13` | ✅ Speakers working (see notes) |
-| Wi-Fi | Intel Wi-Fi 7 BE200 (320MHz, 802.11a/b/g/n/ac/ax/be) | 🧪 Experimental (AirportItlwm Tahoe BE200 alpha + OCLP Ventura IOSkywalkFamily / IO80211FamilyLegacy) |
+| Wi-Fi | Intel Wi-Fi 7 BE200 (320MHz, 802.11a/b/g/n/ac/ax/be)<br> (AirportItlwm Tahoe BE200 alpha + OCLP Ventura IOSkywalkFamily / IO80211FamilyLegacy) | ⚠️ Working, slow download speed |
 | Bluetooth | Intel BE200 Bluetooth<br> (IntelBluetoothFirmware + IntelBTPatcher + BlueToolFixup) | ✅ Working |
 | Ethernet | Realtek RTL8125 2.5GbE (RTL812xLucy) | ✅ Working |
 | Memory | DDR5-5600 SO-DIMM 16GB*2<br> Samsung M425R2GA3BB0-CWMOD |  |
@@ -62,7 +62,7 @@ The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 - [ ] **120 Hz in Hybrid mode** freezes the display. Use 60 Hz.
 - [ ] Ports wired to the RTX 4080 (e.g. HDMI) don't work in Hybrid mode, because the GPU is powered off.
 - [ ] **Sleep**: wake reboots the machine, so sleep is disabled (`pmset`).
-- [ ] **Wi-Fi**: stock Intel card. Needs a replacement.
+- [ ] **Wi-Fi**: works with the AirportItlwm BE200 alpha, but download speed is low (known issue of that build). Fine for streaming video.
 - [ ] **Discrete only mode (NullMoth)**: custom refresh rates such as 120 Hz are not accepted, only EDID modes.
 - [ ] **HDR**: works on Windows. Not available on macOS with NullMoth; untested with WhateverXe.
 - [ ] Brightness starts at 100% after an NVRAM reset (it is kept across normal reboots)
