@@ -92,7 +92,27 @@ NVMExpress:
               Capacity: 1.18 GB (1,181,745,152 bytes)
               BSD Name: disk0s5
               Content: Windows Recovery
-Graphics/Displays:
+Graphics/Displays (BIOS GPU mode: Hybrid, Intel iGPU via WhateverXe, RTX 4080 powered off):
+    Intel UHD Graphics:
+      Chipset Model: Intel UHD Graphics
+      Type: GPU
+      Bus: Built-In
+      VRAM (Dynamic, Max): 1536 MB
+      Vendor: Intel
+      Device ID: 0xa788
+      Revision ID: 0x0004
+      Metal Support: Metal 2
+      Displays:
+        Built-in Mini-LED Display:
+          Resolution: 4096 x 2560
+          UI Looks like: 2048 x 1280 @ 60.00Hz
+          Framebuffer Depth: 24-Bit Color (ARGB8888)
+          Main Display: Yes
+          Mirror: Off
+          Online: Yes
+          Automatically Adjust Brightness: No
+          Connection Type: Internal
+Graphics/Displays (BIOS GPU mode: Discrete only, NullMoth):
     NVIDIA GeForce RTX 4080 Laptop GPU:
       Chipset Model: NVIDIA GeForce RTX 4080 Laptop GPU
       Type: GPU
