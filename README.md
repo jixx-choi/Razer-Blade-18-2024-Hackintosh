@@ -65,7 +65,7 @@ The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 - [ ] **Wi-Fi**: stock Intel card. Needs a replacement.
 - [ ] **Discrete only mode (NullMoth)**: custom refresh rates such as 120 Hz are not accepted, only EDID modes.
 - [ ] **HDR**: works on Windows. Not available on macOS with NullMoth; untested with WhateverXe.
-- [ ] Brightness resets to 100% on every boot
+- [ ] Brightness starts at 100% after an NVRAM reset (it is kept across normal reboots)
 
 ## Key configuration
 
