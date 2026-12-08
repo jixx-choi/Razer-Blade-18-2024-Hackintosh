@@ -28,7 +28,7 @@ One EFI covers both BIOS GPU modes:
 | Ethernet | Realtek RTL8125 2.5GbE (RTL812xLucy) | ✅ Working |
 | Memory | DDR5-5600 SO-DIMM 16GB*2<br> Samsung M425R2GA3BB0-CWMOD |  |
 | Trackpad | I2C HID<br> (VoodooI2C + VoodooI2CHID, polling mode) | ✅ Working |
-| SD Card Reader | Realtek PCIE CardReader<br> (VEN_10EC & DEV_525A)| ❓ Not Tested |
+| SD Card Reader | Realtek PCIE CardReader<br> (VEN_10EC & DEV_525A, Sinetek-rtsx) | ✅ Working |
 | SSD 1	| Samsung PM9A1 1 TB (MZVL21T0HCLR)| ✅ Windows 11 Installed |
 | SSD 2 | Samsung PM981 256 GB (MZVLB256HAHQ) | ✅ Mac OS Installed |
 
