@@ -123,20 +123,8 @@ cd Extras/speakers && sudo bash install.sh
 
 </details>
 
-### Sleep
-
-```bash
-sudo pmset -a sleep 0 hibernatemode 0 standby 0 autopoweroff 0
-```
-
-## Installation
-
-1. Generate your own SMBIOS (**MacBookPro16,2**) with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and fill `PlatformInfo → Generic` (`SystemSerialNumber`, `MLB`, `SystemUUID`, `ROM`). The values in this repo are blank.
-2. Copy `EFI` to the EFI partition of your USB drive or SSD.
-3. Install NullMoth by following its own instructions.
-4. Install the speaker script from `Extras/speakers`.
-
-## BIOS settings
+<details>
+<summary><b>BIOS settings</b></summary>
 
 Razer's BIOS exposes very few options. These are the ones that matter:
 
@@ -147,6 +135,15 @@ Razer's BIOS exposes very few options. These are the ones that matter:
 | Undervolting Protection | Disabled |
 | GPU Mode (MUX) | **Discrete only** (RTX 4080, NullMoth) or **NVIDIA / Hybrid** (Intel iGPU, WhateverXe). Both work with the same EFI. |
 | CFG Lock | Not exposed in BIOS, handled with `AppleXcpmCfgLock` in config.plist |
+
+</details>
+
+## Installation
+
+1. Generate your own SMBIOS (**MacBookPro16,2**) with [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS) and fill `PlatformInfo → Generic` (`SystemSerialNumber`, `MLB`, `SystemUUID`, `ROM`). The values in this repo are blank.
+2. Copy `EFI` to the EFI partition of your USB drive or SSD.
+3. Install NullMoth by following its own instructions.
+4. Install the speaker script from `Extras/speakers`.
 
 ## Credits
 
