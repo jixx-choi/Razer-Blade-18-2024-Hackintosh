@@ -12,7 +12,7 @@ Load order matches `Kernel → Add`.
 | AMFIAnchor | 0.1.2 | true | WhateverXe graphics stack (load before AMFIPass) |
 | AMFIAnchorInjector | 1.0.0 | true | WhateverXe graphics stack (MinKernel 20.0.0, MaxKernel 25.99.99) |
 | AMFIPass | 1.4.1 | true |  |
-| WhateverXe | 0.8.6 | true | 0.8.6 + Blade 18 patch, see [`Extras/whateverxe`](../Extras/whateverxe) |
+| WhateverXe | 0.8.7 | true | 0.8.7 + Blade 18 patch, see [`Extras/whateverxe`](../Extras/whateverxe) |
 | IOSkywalkFamily | 1.0 | true | Ventura IOSkywalkFamily (OCLP) for AirportItlwm |
 | IO80211FamilyLegacy | 12.0 | true | Ventura IO80211FamilyLegacy (OCLP) for AirportItlwm |
 | AirportItlwm | 1.0.0 | true | BE200 Tahoe alpha build |

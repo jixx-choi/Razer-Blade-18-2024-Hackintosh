@@ -20,7 +20,7 @@ One EFI covers both BIOS GPU modes:
 | Laptop | Razer Blade 18 (2024), RZ09-0509 |  |
 | CPU | Intel Core i9-14900HX (Raptor Lake-HX, 8P + 16E) | ✅ Working |
 | dGPU | NVIDIA GeForce RTX 4080 Laptop (10de:27e0) | ✅ Accelerated (NullMoth) |
-| iGPU | Intel UHD Graphics (8086:A788) | ✅ Hybrid mode, WhateverXe 0.8.6 + patch ([details](docs/igpu-hybrid.md)) |
+| iGPU | Intel UHD Graphics (8086:A788) | ✅ Hybrid mode, WhateverXe 0.8.7 + patch ([details](docs/igpu-hybrid.md)) |
 | Display | BOE NE180QDM-NM2 (replacement for NM1), 18" 2560×1600 Mini-LED | ✅ Working (see notes) |
 | Audio | Realtek HDA codec, AppleALC `alcid=13` | ✅ Speakers working (see notes) |
 | Wi-Fi | Intel Wi-Fi 7 BE200 (320MHz, 802.11a/b/g/n/ac/ax/be)<br> (AirportItlwm Tahoe BE200 alpha + OCLP Ventura IOSkywalkFamily / IO80211FamilyLegacy) | ⚠️ Working, slow download speed |
@@ -40,7 +40,7 @@ One EFI covers both BIOS GPU modes:
 | SMBIOS | MacBookPro16,2 |
 | Bootloader | OpenCore — see [`docs/kexts.md`](docs/kexts.md) |
 | NVIDIA driver | NullMoth 2.5.x |
-| iGPU driver | WhateverXe 0.8.6 + [Blade 18 patch](Extras/whateverxe) |
+| iGPU driver | WhateverXe 0.8.7 + [Blade 18 patch](Extras/whateverxe) |
 
 The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 
@@ -53,23 +53,25 @@ The full kext list with versions is in [`docs/kexts.md`](docs/kexts.md).
 - [x] Battery status and charging, including USB-C PD charging
 - [x] CPU name in *About This Mac* (RestrictEvents)
 - [x] Display name and native color profile (display override)
-- [x] **Intel iGPU in Hybrid mode**: internal panel, 2560×1600 / HiDPI 2048×1280 @ 60 Hz, Metal, PWM brightness, H.264 hardware decode
+- [x] **Intel iGPU in Hybrid mode**: internal panel, 2560×1600 / HiDPI 2048×1280 @ 60 Hz (10 bpc) or **120 Hz** (8 bpc), Metal, PWM brightness, H.264 hardware decode
+- [x] **HDR10 output to the internal panel in Hybrid mode** (the panel switches to HDR and back to SDR correctly; app-level HDR still missing, see below)
 - [x] **RTX 4080 powered off in Hybrid mode** (~15 W saved, ~52 W → ~35 W while playing video)
 - [x] Windows boots through OpenCore (no `ACPI_BIOS_ERROR` with the Windows-safe `SSDT-PNLF`)
 
 ## What doesn't work / known issues
 
-- [ ] **120 Hz in Hybrid mode** freezes the display. Use 60 Hz.
+- [ ] **Hybrid mode GPU hangs**: WhateverXe's render ring occasionally hangs (WindowServer watchdog). Not caused by the display patch. See [`docs/igpu-hybrid.md`](docs/igpu-hybrid.md#known-issues).
+- [ ] **Hybrid mode HDR in apps**: macOS reports EDR headroom 1 for the panel, so Lightroom / Chrome / YouTube don't show HDR content brighter than SDR white.
+- [ ] Hybrid mode: 240 Hz needs DSC, 90 Hz is not offered by macOS.
 - [ ] Ports wired to the RTX 4080 (e.g. HDMI) don't work in Hybrid mode, because the GPU is powered off.
 - [ ] **Sleep**: wake reboots the machine, so sleep is disabled (`pmset`).
-- [ ] **Wi-Fi**: works with the AirportItlwm BE200 alpha, but download speed is low (known issue of that build). Fine for streaming video.
-- [ ] **Discrete only mode (NullMoth)**: custom refresh rates such as 120 Hz are not accepted, only EDID modes.
-- [ ] **HDR**: works on Windows. Not available on macOS with NullMoth; untested with WhateverXe.
+- [ ] **HDR**: works on Windows. Not available on macOS with NullMoth.
 - [ ] Brightness starts at 100% after an NVRAM reset (it is kept across normal reboots)
 
 ## Key configuration
 
-### Backlight (ACPI patch)
+<details>
+<summary><b>Backlight (ACPI patch)</b></summary>
 
 The NBCI backlight methods return an empty package because of the package count in the OEM SSDT. Patch it under `ACPI → Patch`:
 
@@ -80,7 +82,10 @@ The NBCI backlight methods return an empty package because of the package count 
 
 Then add `nvrmacpibl=1` to boot-args.
 
-### Boot-args
+</details>
+
+<details>
+<summary><b>Boot-args</b></summary>
 
 ```
 nvrmacpibl=1 debug=0x100 nvfbderived=1 keepsyms=1 ctrsmt=full -ibtcompatbeta
@@ -105,17 +110,18 @@ amfi_get_out_of_my_way=0x1 amfi=0x80 ipc_control_port_options=0 alcid=13 alcverb
 | `-amfipassbeta -allow3d -disablegfxfirmware -igfxdvmt` | WhateverXe / AMFIPass (Hybrid mode) |
 | `-wex-edp-fix-training` | Blade 18 patch: eDP power cycle and power-well repair. **Required** in Hybrid mode, the panel stays black without it |
 
-### Hybrid mode (Intel iGPU)
+</details>
 
-Everything needed for Hybrid mode (kext order, WhateverXe patch, DeviceProperties, `SSDT-PNLF`, `SSDT-HYBRID-DGPU-OFF`, battery numbers) is in [`docs/igpu-hybrid.md`](docs/igpu-hybrid.md). ACPI sources are in [`Extras/acpi-src`](Extras/acpi-src).
-
-### Speakers
+<details>
+<summary><b>Speakers</b></summary>
 
 Layout 13 enables the codec, but the speaker amplifiers need extra verbs after every boot. [`Extras/speakers`](Extras/speakers) contains a LaunchDaemon that sends them at boot (requires `alc-verb` from AppleALC).
 
 ```bash
 cd Extras/speakers && sudo bash install.sh
 ```
+
+</details>
 
 ### Sleep
 
